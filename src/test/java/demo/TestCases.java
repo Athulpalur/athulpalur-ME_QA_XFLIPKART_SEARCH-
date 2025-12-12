@@ -1,15 +1,19 @@
 package demo;
 
 import org.openqa.selenium.By;
+import org.openqa.selenium.WebElement;
 import org.openqa.selenium.chrome.ChromeDriver;
 import org.openqa.selenium.chrome.ChromeDriverService;
 import org.openqa.selenium.chrome.ChromeOptions;
 import org.openqa.selenium.logging.LogType;
 import org.openqa.selenium.logging.LoggingPreferences;
+import org.openqa.selenium.support.ui.ExpectedConditions;
+import org.openqa.selenium.support.ui.WebDriverWait;
 import org.testng.annotations.AfterTest;
 import org.testng.annotations.BeforeTest;
 import org.testng.annotations.Test;
 
+import java.time.Duration;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.logging.Level;
@@ -18,7 +22,7 @@ import java.util.logging.Level;
 // import io.github.bonigarcia.wdm.WebDriverManager;
 import demo.wrappers.Wrappers;
 
-public class TestCases {
+public class TestCases extends Wrappers{
     ChromeDriver driver;
 
     /*
@@ -51,13 +55,77 @@ public class TestCases {
         driver = new ChromeDriver(options);
 
         driver.manage().window().maximize();
+        
+        
+    	
     }
-
-    @AfterTest
-    public void endTest()
-    {
-        driver.close();
-        driver.quit();
-
+   
+    
+    @Test
+    public void testCase01() throws InterruptedException {
+        driver.get("https://www.flipkart.com/");
+        Thread.sleep(6000);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        
+    	WebElement searchbar= wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@name='q']")));
+        searchbar.click();
+    	Search(searchbar,"Washing Machine");
+    	List<WebElement> sortOptions = driver.findElements(By.xpath("//div[contains(@class,'WNv7PR')]"));
+    	sorting(sortOptions,"Popularity");
+        Thread.sleep(2000);
+    	List<WebElement>items = driver.findElements(By.xpath("//div[@class='MKiFS6']"));
+        printCountofItems(items, 4.0f);
+    	
+    }
+    
+    @Test
+    public void testCase02() throws InterruptedException {
+    	driver.get("https://www.flipkart.com/");
+        Thread.sleep(6000);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        WebElement closebtn = driver.findElement(By.xpath("//span[@class='_30XB9F']"));
+        closebtn.click();
+      //  driver.findElement(By.xpath("//span[contains(@class,'30XB9F')]")).click();
+        WebElement searchbar= wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@name='q']")));
+        searchbar.click();
+    	Search(searchbar,"iPhone");
+    	Thread.sleep(3000);
+    	
+    	List<WebElement>productCards = driver.findElements(By.xpath("//a[@class='k7wcnx']"));
+    	for(WebElement product: productCards) {
+            Thread.sleep(2000);
+    		int percent = getProductDiscount(product);
+    		if(percent>=17) {
+    			String title = getProductTitle(product);
+    			System.out.println("product name: "+ title);
+    			System.out.println("discount %: " +percent);
+    		}
+    	}
+    }
+    
+    @Test
+    public void testCase03() throws InterruptedException {
+    	driver.get("https://www.flipkart.com/");
+        Thread.sleep(6000);
+        WebDriverWait wait = new WebDriverWait(driver, Duration.ofSeconds(5));
+        WebElement searchbar= wait.until(ExpectedConditions.visibilityOfElementLocated(By.xpath("//input[@name='q']")));
+        searchbar.click();
+    	Search(searchbar,"Coffee Mug");
+    	Thread.sleep(3000);
+    	WebElement Fourstars = driver.findElement(By.xpath("(//div[@class='ybaCDx'])[1]"));
+    	Fourstars.click();
+    	Thread.sleep(3000);
+    	List<WebElement>titles = driver.findElements(By.xpath("//a[@class='pIpigb']"));
+    	for(int i=0;i<5;i++) {
+    		System.out.println(titles.get(i).getText());
+    	}
     }
 }
+
+    // @AfterTest
+    // public void endTest()
+    // {
+    //     driver.close();
+    //     driver.quit();
+
+    // }
